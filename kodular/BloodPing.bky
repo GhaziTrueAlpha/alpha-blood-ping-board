@@ -1,0 +1,22 @@
+<xml xmlns="http://www.w3.org/1999/xhtml">
+  <block type="component_event" x="40" y="40">
+    <mutation component_type="Form" is_generic="false" instance_name="Screen1"></mutation>
+    <field name="COMPONENT_SELECTOR">Screen1</field>
+    <field name="EVENT_NAME">Initialize</field>
+    <statement name="DO">
+      <block type="component_set_get">
+        <mutation component_type="Label" set_or_get="set" property_name="Text" is_generic="false" instance_name="StatusLabel"></mutation>
+        <field name="COMPONENT_SELECTOR">StatusLabel</field>
+        <value name="VALUE"><block type="text"><field name="TEXT">Offline donor board ready</field></block></value>
+        <next>
+          <block type="component_method">
+            <mutation component_type="TinyDB" method_name="StoreValue" is_generic="false" instance_name="TinyDB1"></mutation>
+            <field name="COMPONENT_SELECTOR">TinyDB1</field>
+            <value name="ARG0"><block type="text"><field name="TEXT">schema</field></block></value>
+            <value name="ARG1"><block type="text"><field name="TEXT">blood-ping-v1</field></block></value>
+          </block>
+        </next>
+      </block>
+    </statement>
+  </block>
+</xml>
