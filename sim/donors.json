@@ -1,0 +1,11 @@
+[
+  { "id": "d1", "name": "Maya Torres", "bloodType": "A+", "town": "Riverside", "km": 3.8, "lastDonation": "2026-08-02", "active": true, "phone": "+15550101" },
+  { "id": "d2", "name": "Owen Kim", "bloodType": "O-", "town": "Riverside", "km": 2.1, "lastDonation": "2026-09-21", "active": true, "phone": "+15550102" },
+  { "id": "d3", "name": "Priya Nair", "bloodType": "A+", "town": "Hilltown", "km": 9.4, "lastDonation": "2026-10-03", "active": true, "phone": "+15550103" },
+  { "id": "d4", "name": "Lucas Meyer", "bloodType": "B+", "town": "Riverside", "km": 4.2, "lastDonation": "2026-05-11", "active": true, "phone": "+15550104" },
+  { "id": "d5", "name": "Amina Yusuf", "bloodType": "A-", "town": "Riverside", "km": 6.5, "lastDonation": "2026-09-25", "active": true, "phone": "+15550105" },
+  { "id": "d6", "name": "Noah Silva", "bloodType": "O+", "town": "Lakeside", "km": 7.3, "lastDonation": "", "active": true, "phone": "+15550106" },
+  { "id": "d7", "name": "Hana Sato", "bloodType": "A+", "town": "Riverside", "km": 48.0, "lastDonation": "2026-01-15", "active": true, "phone": "+15550107" },
+  { "id": "d8", "name": "Eli Brooks", "bloodType": "A+", "town": "Riverside", "km": 81.0, "lastDonation": "2026-02-01", "active": true, "phone": "+15550108" },
+  { "id": "d9", "name": "Ruth Cole", "bloodType": "O+", "town": "Riverside", "km": 5.0, "lastDonation": "2026-08-12", "active": false, "phone": "+15550109" }
+]
