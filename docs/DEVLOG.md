@@ -6,3 +6,6 @@
 ## v0.4.0 — 2020-06-18
 - outline blood board seed donor registry and emergency request fixtures implementation notes in DEVLOG
 
+## v0.6.0 — 2022-02-15
+- polish blood board implement blood group compatibility lookup and basic CLI implementation notes in DEVLOG
+
