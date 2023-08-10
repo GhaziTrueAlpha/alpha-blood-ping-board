@@ -5,17 +5,72 @@
     <field name="EVENT_NAME">Initialize</field>
     <statement name="DO">
       <block type="component_set_get">
-        <mutation component_type="Label" set_or_get="set" property_name="Text" is_generic="false" instance_name="StatusLabel"></mutation>
-        <field name="COMPONENT_SELECTOR">StatusLabel</field>
-        <value name="VALUE"><block type="text"><field name="TEXT">Offline donor board ready</field></block></value>
+        <mutation component_type="Spinner" set_or_get="set" property_name="Elements" is_generic="false" instance_name="RecipientType"></mutation>
+        <field name="COMPONENT_SELECTOR">RecipientType</field>
+        <value name="VALUE">
+          <block type="lists_create_with"><mutation items="8"></mutation>
+            <value name="ADD0"><block type="text"><field name="TEXT">O-</field></block></value>
+            <value name="ADD1"><block type="text"><field name="TEXT">O+</field></block></value>
+            <value name="ADD2"><block type="text"><field name="TEXT">A-</field></block></value>
+            <value name="ADD3"><block type="text"><field name="TEXT">A+</field></block></value>
+            <value name="ADD4"><block type="text"><field name="TEXT">B-</field></block></value>
+            <value name="ADD5"><block type="text"><field name="TEXT">B+</field></block></value>
+            <value name="ADD6"><block type="text"><field name="TEXT">AB-</field></block></value>
+            <value name="ADD7"><block type="text"><field name="TEXT">AB+</field></block></value>
+          </block>
+        </value>
         <next>
-          <block type="component_method">
-            <mutation component_type="TinyDB" method_name="StoreValue" is_generic="false" instance_name="TinyDB1"></mutation>
-            <field name="COMPONENT_SELECTOR">TinyDB1</field>
-            <value name="ARG0"><block type="text"><field name="TEXT">schema</field></block></value>
-            <value name="ARG1"><block type="text"><field name="TEXT">blood-ping-v1</field></block></value>
+          <block type="component_set_get">
+            <mutation component_type="Label" set_or_get="set" property_name="Text" is_generic="false" instance_name="StatusLabel"></mutation>
+            <field name="COMPONENT_SELECTOR">StatusLabel</field>
+            <value name="VALUE"><block type="text"><field name="TEXT">Offline donor registry loaded from TinyDB</field></block></value>
+            <next>
+              <block type="component_method">
+                <mutation component_type="TinyDB" method_name="StoreValue" is_generic="false" instance_name="TinyDB1"></mutation>
+                <field name="COMPONENT_SELECTOR">TinyDB1</field>
+                <value name="ARG0"><block type="text"><field name="TEXT">schema</field></block></value>
+                <value name="ARG1"><block type="text"><field name="TEXT">blood-ping-v1</field></block></value>
+              </block>
+            </next>
           </block>
         </next>
+      </block>
+    </statement>
+  </block>
+  <block type="component_event" x="40" y="520">
+    <mutation component_type="Button" is_generic="false" instance_name="PingButton"></mutation>
+    <field name="COMPONENT_SELECTOR">PingButton</field>
+    <field name="EVENT_NAME">Click</field>
+    <statement name="DO">
+      <block type="component_method">
+        <mutation component_type="TinyDB" method_name="StoreValue" is_generic="false" instance_name="TinyDB1"></mutation>
+        <field name="COMPONENT_SELECTOR">TinyDB1</field>
+        <value name="ARG0"><block type="text"><field name="TEXT">last_ping</field></block></value>
+        <value name="ARG1">
+          <block type="component_set_get">
+            <mutation component_type="TextBox" set_or_get="get" property_name="Text" is_generic="false" instance_name="HospitalBox"></mutation>
+            <field name="COMPONENT_SELECTOR">HospitalBox</field>
+          </block>
+        </value>
+        <next>
+          <block type="component_method">
+            <mutation component_type="Notifier" method_name="ShowAlert" is_generic="false" instance_name="Notifier1"></mutation>
+            <field name="COMPONENT_SELECTOR">Notifier1</field>
+            <value name="ARG0"><block type="text"><field name="TEXT">Ping logged offline. Matches use compatibility, distance, and a 90-day cooldown.</field></block></value>
+          </block>
+        </next>
+      </block>
+    </statement>
+  </block>
+  <block type="component_event" x="40" y="860">
+    <mutation component_type="ListView" is_generic="false" instance_name="ListView1"></mutation>
+    <field name="COMPONENT_SELECTOR">ListView1</field>
+    <field name="EVENT_NAME">AfterPicking</field>
+    <statement name="DO">
+      <block type="component_set_get">
+        <mutation component_type="Label" set_or_get="set" property_name="Text" is_generic="false" instance_name="StatusLabel"></mutation>
+        <field name="COMPONENT_SELECTOR">StatusLabel</field>
+        <value name="VALUE"><block type="text"><field name="TEXT">Share full contact details only after the donor accepts the ping.</field></block></value>
       </block>
     </statement>
   </block>
