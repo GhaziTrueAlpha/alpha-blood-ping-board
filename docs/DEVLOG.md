@@ -9,3 +9,6 @@
 ## v0.6.0 — 2022-02-15
 - polish blood board implement blood group compatibility lookup and basic CLI implementation notes in DEVLOG
 
+## v0.9.0 — 2023-08-16
+- prepare blood board rank donors by distance type match and cooldown readiness implementation notes in DEVLOG
+
