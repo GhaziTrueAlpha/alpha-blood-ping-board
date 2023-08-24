@@ -12,3 +12,6 @@
 ## v0.9.0 — 2023-08-16
 - prepare blood board rank donors by distance type match and cooldown readiness implementation notes in DEVLOG
 
+## v0.10.0 — 2023-08-24
+- document blood board rank donors by distance type match and cooldown readiness implementation notes in DEVLOG
+
