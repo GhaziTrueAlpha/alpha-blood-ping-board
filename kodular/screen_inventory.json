@@ -5,13 +5,14 @@
       "name": "Screen1",
       "title": "Blood Ping Board",
       "components": [
-        { "name": "TinyDB1", "type": "TinyDB", "purpose": "offline donor registry and ping log" },
-        { "name": "RecipientType", "type": "Spinner", "purpose": "recipient blood group" },
-        { "name": "HospitalBox", "type": "TextBox", "purpose": "hospital or pickup point" },
-        { "name": "PingButton", "type": "Button", "purpose": "find compatible donors" },
-        { "name": "ListView1", "type": "ListView", "purpose": "ranked donor list" },
-        { "name": "StatusLabel", "type": "Label", "purpose": "match status and privacy note" },
-        { "name": "Notifier1", "type": "Notifier", "purpose": "confirmation alerts" }
+        { "name": "TinyDB1", "type": "TinyDB", "purpose": "offline donor registry and append-only ping log" },
+        { "name": "RecipientType", "type": "Spinner", "purpose": "recipient blood group", "elements": ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"] },
+        { "name": "Urgency", "type": "Spinner", "purpose": "choose call radius tier", "elements": ["standard", "critical"] },
+        { "name": "HospitalBox", "type": "TextBox", "purpose": "hospital or pickup point saved to the ping log" },
+        { "name": "PingButton", "type": "Button", "purpose": "log ping and request compatible donor list" },
+        { "name": "ListView1", "type": "ListView", "purpose": "masked donors ranked by score" },
+        { "name": "StatusLabel", "type": "Label", "purpose": "match status, radius warning, and privacy reminder" },
+        { "name": "Notifier1", "type": "Notifier", "purpose": "offline confirmation alerts" }
       ]
     }
   ]
