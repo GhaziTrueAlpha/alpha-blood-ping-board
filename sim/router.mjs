@@ -14,6 +14,8 @@ export const COMPATIBLE_DONORS = {
   'AB+': ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+']
 };
 const DAY_MS = 86400000;
+export const RADIUS_KM = { standard: 20, critical: 35 };
+export const RELAXED_RADIUS_KM = { standard: 45, critical: 75 };
 
 export function parseDay(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
@@ -28,6 +30,11 @@ export function maskContact(raw) {
   return text.slice(0, 2) + '*'.repeat(Math.max(3, text.length - 6)) + text.slice(-4);
 }
 
+function maskName(name) {
+  const parts = String(name).trim().split(/\s+/);
+  return parts.length > 1 ? parts[0] + ' ' + parts[parts.length - 1][0].toUpperCase() + '.' : parts[0];
+}
+
 export function validateRequest(request) {
   if (!request || typeof request !== 'object') throw new TypeError('request must be an object');
   if (typeof request.requestId !== 'string' || !request.requestId.trim()) throw new RangeError('requestId is required');
@@ -38,9 +45,8 @@ export function validateRequest(request) {
   return { dayMs: parseDay(new Date(at).toISOString().slice(0, 10)) };
 }
 
-export function eligibility(donor, requestOrDayMs, cooldownDays = 90) {
+export function eligibility(donor, dayMs, cooldownDays = 90) {
   if (!donor || donor.active !== true) return { eligible: false, reason: 'inactive' };
-  const dayMs = typeof requestOrDayMs === 'number' ? requestOrDayMs : validateRequest({ requestId: 'x', recipientType: 'O+', urgency: 'standard', requestedAt: requestOrDayMs }).dayMs;
   if (!donor.lastDonation) return { eligible: true, reason: 'ready', waitDays: null, readyOn: null };
   const lastMs = parseDay(donor.lastDonation);
   if (lastMs === null) return { eligible: false, reason: 'invalid-date' };
@@ -63,6 +69,8 @@ export function buildPingPlan(donors, request, options = {}) {
   const limit = options.limit === undefined ? 5 : options.limit;
   if (!Number.isInteger(limit) || limit < 1 || limit > 20) throw new RangeError('limit must be an integer from 1 to 20');
   const allowed = COMPATIBLE_DONORS[request.recipientType];
+  const primaryRadius = RADIUS_KM[request.urgency];
+  const radiusKm = primaryRadius;
   const skipped = { inactive: 0, incompatible: 0, cooldown: 0, outOfRange: 0 };
   const candidates = [];
   for (const donor of donors) {
@@ -70,26 +78,18 @@ export function buildPingPlan(donors, request, options = {}) {
     if (!allowed.includes(donor.bloodType)) { skipped.incompatible += 1; continue; }
     const check = eligibility(donor, dayMs);
     if (!check.eligible) { skipped.cooldown += 1; continue; }
-    if (!Number.isFinite(donor.km) || donor.km < 0 || donor.km > 25) { skipped.outOfRange += 1; continue; }
-    const exact = donor.bloodType === request.recipientType;
-    const townMatch = String(donor.town || '').toLowerCase() === String(request.town || '').toLowerCase();
-    const score = Number((donor.km + (exact ? 0 : 4) + (townMatch ? -2 : 0) + (check.waitDays !== null && check.waitDays < 120 ? 1.5 : 0)).toFixed(2));
-    candidates.push({ donor, check, exact, score });
+    if (!Number.isFinite(donor.km) || donor.km < 0 || donor.km > radiusKm) { skipped.outOfRange += 1; continue; }
+    const exactType = donor.bloodType === request.recipientType;
+    const townMatch = String(donor.town || '').trim().toLowerCase() === String(request.town || '').trim().toLowerCase();
+    const score = Number((donor.km + (exactType ? 0 : 4) + (townMatch ? -2 : 0) + (check.waitDays !== null && check.waitDays < 120 ? 1.5 : 0)).toFixed(2));
+    candidates.push({ donor, check, exactType, score });
   }
   candidates.sort((a, b) => a.score - b.score || a.donor.km - b.donor.km || a.donor.id.localeCompare(b.donor.id));
-  const selected = candidates.slice(0, limit).map(({ donor, check, exact, score }) => ({
-    id: donor.id,
-    displayName: String(donor.name).split(' ')[0],
-    bloodType: donor.bloodType,
-    town: donor.town,
-    km: donor.km,
-    score,
-    exactType: exact,
-    waitDays: check.waitDays,
-    readyOn: check.readyOn,
-    contactMasked: maskContact(donor.phone)
+  const selected = candidates.slice(0, limit).map(({ donor, check, exactType, score }) => ({
+    id: donor.id, displayName: maskName(donor.name), bloodType: donor.bloodType, town: donor.town, km: donor.km,
+    score, exactType, waitDays: check.waitDays, readyOn: check.readyOn, contactMasked: maskContact(donor.phone)
   }));
-  return { requestId: request.requestId.trim(), recipientType: request.recipientType, urgency: request.urgency, hospital: request.hospital, town: request.town, generatedAt: request.requestedAt, skipped, selected };
+  return { requestId: request.requestId.trim(), recipientType: request.recipientType, urgency: request.urgency, hospital: request.hospital, town: request.town, generatedAt: request.requestedAt, radiusKm, relaxedRadius: false, skipped, selected };
 }
 
 function main() {
