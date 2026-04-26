@@ -15,3 +15,6 @@
 ## v0.10.0 — 2023-08-24
 - document blood board rank donors by distance type match and cooldown readiness implementation notes in DEVLOG
 
+## v0.14.0 — 2026-04-26
+- expand blood board harden plan engine with dedupe shortage relaxation and skip audit implementation notes...
+
