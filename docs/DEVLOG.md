@@ -18,3 +18,6 @@
 ## v0.14.0 — 2026-04-26
 - expand blood board harden plan engine with dedupe shortage relaxation and skip audit implementation notes...
 
+## v0.15.0 — 2026-05-15
+- document blood board harden plan engine with dedupe shortage relaxation and skip audit implementation...
+
