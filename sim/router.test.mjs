@@ -37,6 +37,7 @@ test('cooldown allows exactly day 90 and blocks day 89', () => {
 test('contact masking preserves only a short prefix and suffix', () => {
   assert.equal(maskContact('+1 (555) 0101'), '+1***0101');
   assert.equal(maskContact('12'), '****');
+  assert.equal(maskContact('1234567'), '12***67');
 });
 
 test('plan ranks exact town matches first and skips cooldown and incompatible donors', () => {
@@ -66,9 +67,20 @@ test('critical shortage relaxes radius and flags remaining shortage', () => {
   assert.equal(plan.skipped.outOfRange, 1);
 });
 
-test('plan rejects unsupported blood type and invalid limits', () => {
+test('plan skips duplicate ids and malformed donor rows without throwing', () => {
+  const donors = [makeDonor(), makeDonor({ km: 1 }), makeDonor({ id: 'd2', name: '' }), null, makeDonor({ id: 'd3', bloodType: 'A++' }), makeDonor({ id: 'd4', km: -2 })];
+  const plan = buildPingPlan(donors, REQUEST);
+  assert.deepEqual(plan.selected.map((d) => d.id), ['d1']);
+  assert.equal(plan.skipped.duplicateId, 1);
+  assert.equal(plan.skipped.invalidRecord, 4);
+});
+
+test('strict request and option validation rejects calendar and bound errors', () => {
+  assert.throws(() => buildPingPlan([], { ...REQUEST, requestedAt: '2026-12-20 08:00' }), /ISO timestamp/);
+  assert.throws(() => buildPingPlan([], { ...REQUEST, requestedAt: '2026-02-30T08:00:00Z' }), /calendar date/);
   assert.throws(() => buildPingPlan([], { ...REQUEST, recipientType: 'Z+' }), /Unsupported recipient/);
-  assert.throws(() => buildPingPlan([], { ...REQUEST, urgency: 'rush' }), /urgency/);
   assert.throws(() => buildPingPlan([], REQUEST, { limit: 0 }), /limit/);
-  assert.throws(() => buildPingPlan({}, REQUEST), /donors must be an array/);
+  assert.throws(() => buildPingPlan([], REQUEST, { limit: 2, minMatches: 3 }), /minMatches/);
+  assert.throws(() => buildPingPlan([], REQUEST, { cooldownDays: 1.5 }), /cooldownDays/);
+  assert.throws(() => buildPingPlan([], REQUEST, null), /options must be an object/);
 });

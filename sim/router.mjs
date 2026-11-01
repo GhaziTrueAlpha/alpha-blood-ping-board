@@ -16,6 +16,7 @@ export const COMPATIBLE_DONORS = {
 const DAY_MS = 86400000;
 export const RADIUS_KM = { standard: 20, critical: 35 };
 export const RELAXED_RADIUS_KM = { standard: 45, critical: 75 };
+const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
 
 export function parseDay(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
@@ -41,8 +42,10 @@ export function validateRequest(request) {
   if (typeof request.requestId !== 'string' || !request.requestId.trim()) throw new RangeError('requestId is required');
   if (!BLOOD_TYPES.includes(request.recipientType)) throw new RangeError('Unsupported recipient blood type: ' + request.recipientType);
   if (request.urgency !== 'standard' && request.urgency !== 'critical') throw new RangeError('urgency must be standard or critical');
+  if (typeof request.requestedAt !== 'string' || !ISO_TIMESTAMP.test(request.requestedAt)) throw new RangeError('requestedAt must be an ISO timestamp with zone');
+  if (parseDay(request.requestedAt.slice(0, 10)) === null) throw new RangeError('requestedAt has an invalid calendar date');
   const at = Date.parse(request.requestedAt);
-  if (!Number.isFinite(at)) throw new RangeError('requestedAt must be an ISO timestamp');
+  if (!Number.isFinite(at)) throw new RangeError('requestedAt is not a real timestamp');
   const dayMs = parseDay(new Date(at).toISOString().slice(0, 10));
   if (dayMs === null) throw new RangeError('requestedAt has an invalid date');
   return { dayMs };
@@ -54,7 +57,7 @@ function validateOptions(options) {
   const minMatches = options.minMatches === undefined ? Math.min(3, limit) : options.minMatches;
   const cooldownDays = options.cooldownDays === undefined ? 90 : options.cooldownDays;
   if (!Number.isInteger(limit) || limit < 1 || limit > 20) throw new RangeError('limit must be an integer from 1 to 20');
-  if (!Number.isInteger(minMatches) || minMatches < 1) throw new RangeError('minMatches must be a positive integer');
+  if (!Number.isInteger(minMatches) || minMatches < 1 || minMatches > limit) throw new RangeError('minMatches must be an integer from 1 to limit');
   if (!Number.isInteger(cooldownDays) || cooldownDays < 1 || cooldownDays > 3650) throw new RangeError('cooldownDays must be an integer from 1 to 3650');
   return { limit, minMatches, cooldownDays };
 }
