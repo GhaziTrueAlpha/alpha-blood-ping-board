@@ -21,3 +21,6 @@
 ## v0.15.0 — 2026-05-15
 - document blood board harden plan engine with dedupe shortage relaxation and skip audit implementation...
 
+## v0.19.0 — 2026-11-05
+- refine blood board add package scripts and CLI integration test for final release implementation notes in...
+
