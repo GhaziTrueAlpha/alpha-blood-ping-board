@@ -24,3 +24,6 @@
 ## v0.19.0 — 2026-11-05
 - refine blood board add package scripts and CLI integration test for final release implementation notes in...
 
+## v0.20.0 — 2026-11-14
+- clarify blood board add package scripts and CLI integration test for final release implementation notes in...
+
