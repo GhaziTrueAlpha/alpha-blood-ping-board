@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { BLOOD_TYPES, COMPATIBLE_DONORS, buildPingPlan, compatibleDonors, eligibility, maskContact, parseDay } from './router.mjs';
 
+const here = path.dirname(fileURLToPath(import.meta.url));
 const REQUEST = { requestId: 't1', recipientType: 'A+', urgency: 'standard', hospital: 'Clinic', town: 'Riverside', requestedAt: '2026-12-20T08:00:00Z' };
 const makeDonor = (over = {}) => ({ id: 'd1', name: 'Maya Torres', bloodType: 'A+', town: 'Riverside', km: 4, lastDonation: '2026-08-01', active: true, phone: '+15550101', ...over });
 const day = parseDay('2026-12-20');
@@ -83,4 +87,16 @@ test('strict request and option validation rejects calendar and bound errors', (
   assert.throws(() => buildPingPlan([], REQUEST, { limit: 2, minMatches: 3 }), /minMatches/);
   assert.throws(() => buildPingPlan([], REQUEST, { cooldownDays: 1.5 }), /cooldownDays/);
   assert.throws(() => buildPingPlan([], REQUEST, null), /options must be an object/);
+});
+
+test('CLI emits JSON plan, honors limit flag, and rejects unknown flag', () => {
+  const ok = spawnSync(process.execPath, [path.join(here, 'router.mjs'), '--limit', '4', '--min', '4'], { encoding: 'utf8' });
+  assert.equal(ok.status, 0);
+  const plan = JSON.parse(ok.stdout);
+  assert.equal(plan.requestId, 'req-2026-1220-01');
+  assert.equal(plan.selected.length, 4);
+  assert.equal(plan.relaxedRadius, true);
+  const bad = spawnSync(process.execPath, [path.join(here, 'router.mjs'), '--limit'], { encoding: 'utf8' });
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /requires a value/);
 });

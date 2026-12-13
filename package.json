@@ -1,0 +1,10 @@
+{
+  "name": "blood-ping-board-sim",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simulation and tests for the Blood Ping Board Kodular app",
+  "scripts": {
+    "test": "node --test sim/router.test.mjs",
+    "plan": "node sim/router.mjs --limit 5"
+  }
+}

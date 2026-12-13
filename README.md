@@ -1,18 +1,38 @@
 # Blood Ping Board - Offline Donor Call List
 
-> Small clinics and community blood drives lose time scrolling group chats to find a compatible donor during an emergency. This Kodular app keeps a consented donor registry in TinyDB and turns a recipient blood type and urgency level into a ranked, privacy-masked call list with an offline ping log. A bundled Node simulation mirrors the ranking rules so coordinators can test shortage cases before a live drive.
+Small clinics and community blood drives lose time scrolling group chats to find a compatible donor during an emergency. This Kodular app keeps a consented donor registry in TinyDB and turns a recipient blood type and urgency level into a ranked, privacy-masked call list with an offline ping log. A bundled Node simulation mirrors the ranking rules so coordinators can test shortage cases before a live drive.
 
-**Stack:** App Dev - Kodular
+**Stack:** App Dev - Kodular  
+**Edition:** Public  
+**Maintainer:** Alpha Insiders
 
-**Status:** v0.20.0 development checkpoint (2026-11-14)
+## Features
+- Offline TinyDB donor registry and emergency ping log with no backend account
+- Recipient blood-group compatibility matrix and 90-day donation cooldown checks
+- Urgency radius tiers with automatic relaxation when fewer than three donors match
+- Masked donor contact details and a ready-to-run Node plan simulator with tests
 
-## Recent checkpoints
-- v0.15.0 (2026-05-15): document blood board harden plan engine with dedupe shortage relaxation and skip audit implementation...
-- v0.16.0 (2026-09-27): blood board harden plan engine with dedupe shortage relaxation and skip audit
-- v0.17.0 (2026-10-20): blood board add router tests for compatibility cooldown ranking and relaxation
-- v0.18.0 (2026-11-01): blood board tighten timestamp options and malformed donor edge handling
-- v0.19.0 (2026-11-05): refine blood board add package scripts and CLI integration test for final release implementation notes in...
-- v0.20.0 (2026-11-14): clarify blood board add package scripts and CLI integration test for final release implementation notes in...
+## Quick start
+```bash
+Run "node sim/router.mjs --limit 5" to simulate the default donors and request, or "node --test sim/router.test.mjs" for checks. Import kodular/BloodPing.bky into Kodular Blocks and recreate the listed Designer components from kodular/screen_inventory.json.
+```
 
-## Next milestone
-- v1.0.0: blood board add package scripts and CLI integration test for final release
+## Project layout
+- `CHANGELOG.md`
+- `LICENSE`
+- `README.md`
+- `VERSION`
+- `docs/DEVLOG.md`
+- `kodular/BloodPing.bky`
+- `kodular/screen_inventory.json`
+- `package.json`
+- `sim/donors.json`
+- `sim/request.json`
+- `sim/router.mjs`
+- `sim/router.test.mjs`
+
+## Versioning
+This repository follows a versioned commit timeline: each commit in the history records a concrete milestone, starting from 0.1.0 up to v1.0.0. See `CHANGELOG.md` for the full release timeline.
+
+## License
+MIT © 2026 Alpha Insiders
